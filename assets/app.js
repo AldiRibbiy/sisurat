@@ -25,7 +25,7 @@ function initSeedData() {
       },
       {
         id: 2,
-        nama: "Kia Pratama",
+        nama: "Ahmad Ribbiy Aldi",
         email: "warga@bengkuring.id",
         password: "warga123",
         rt_rw: "RT 14 / RW 04",
@@ -36,8 +36,8 @@ function initSeedData() {
       },
       {
         id: 3,
-        nama: "Budi Santoso",
-        email: "budi@bengkuring.id",
+        nama: "Dzulrahim Oscar",
+        email: "oscar@bengkuring.id",
         password: "warga123",
         rt_rw: "RT 18 / RW 05",
         alamat: "Jl. Padat Karya Gg. Meranti No. 07, Bengkuring",
