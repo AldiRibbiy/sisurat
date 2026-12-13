@@ -1,48 +1,46 @@
 /**
- * SiSurat RT/RW — Static Vercel Edition (Manga Pop-Art Neo-Brutalist)
- * Mode Default: LocalStorage (Langsung berjalan tanpa konfigurasi server)
- * Mode Cloud Opsional: Isi SUPABASE_URL & SUPABASE_ANON_KEY di bawah jika ingin sinkronisasi multi-perangkat.
+ * SiSurat Bengkuring — Static Vercel Edition (Manga Pop-Art Neo-Brutalist)
+ * Lingkup Wilayah: Perumahan Bengkuring & Kelurahan Sempaja Timur, Samarinda Utara
  */
 
-const SUPABASE_URL = "";      // Opsional: contoh "https://xyzcompany.supabase.co"
-const SUPABASE_ANON_KEY = ""; // Opsional: contoh "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
-
 const STORAGE_KEYS = {
-  USERS: "sisurat_manga_users_v1",
-  LETTERS: "sisurat_manga_letters_v1",
-  SESSION: "sisurat_manga_session_v1"
+  USERS: "sisurat_bengkuring_users_v2",
+  LETTERS: "sisurat_bengkuring_letters_v2",
+  SESSION: "sisurat_bengkuring_session_v2"
 };
 
-// Seed data awal agar tampilan langsung hidup saat dibuka di Vercel
 function initSeedData() {
   if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
     const defaultUsers = [
       {
         id: 1,
-        nama: "Ketua RT 04 / RW 02",
-        email: "admin@sisurat.id",
+        nama: "Ketua RT 14 Bengkuring",
+        email: "admin@bengkuring.id",
         password: "admin123",
-        alamat: "Kestela 4 No. 12, RT 04 / RW 02",
-        no_hp: "0812-0000-0001",
+        rt_rw: "RT 14 / RW 04",
+        alamat: "Jl. Bengkuring Raya Blok B No. 01, Sempaja Timur, Samarinda Utara",
+        no_hp: "0812-5400-1414",
         role: "admin",
         created_at: "2026-11-01T08:00:00"
       },
       {
         id: 2,
-        nama: "Ahmad Ribbiy Aldi",
-        email: "warga@sisurat.id",
+        nama: "Kia Pratama",
+        email: "warga@bengkuring.id",
         password: "warga123",
-        alamat: "Kestela 8 No. 278",
+        rt_rw: "RT 14 / RW 04",
+        alamat: "Perumahan Bengkuring Blok C No. 12, Kel. Sempaja Timur",
         no_hp: "0812-3456-7890",
         role: "warga",
         created_at: "2026-11-05T09:30:00"
       },
       {
         id: 3,
-        nama: "Oscar Akbar",
-        email: "oscar@sisurat.id",
+        nama: "Budi Santoso",
+        email: "budi@bengkuring.id",
         password: "warga123",
-        alamat: "Kestela 2 No 112",
+        rt_rw: "RT 18 / RW 05",
+        alamat: "Jl. Padat Karya Gg. Meranti No. 07, Bengkuring",
         no_hp: "0857-9988-7766",
         role: "warga",
         created_at: "2026-11-10T14:15:00"
@@ -57,30 +55,30 @@ function initSeedData() {
         id: 101,
         user_id: 2,
         jenis_surat: "Surat Keterangan Domisili",
-        keperluan: "Persyaratan pembukaan rekening bank dan administrasi kampus.",
-        file_name: "ktp_kk_kia.pdf",
+        keperluan: "Persyaratan administrasi akademik dan pembukaan rekening bank di Samarinda.",
+        file_name: "ktp_kk_kia_bengkuring.pdf",
         file_data: null,
         status: "Disetujui",
-        catatan_admin: "Berkas lengkap dan terverifikasi sesuai data KK RT 04.",
+        catatan_admin: "Terverifikasi sesuai buku induk warga RT 14 Bengkuring.",
         created_at: "2026-12-08T10:15:00"
       },
       {
         id: 102,
         user_id: 2,
         jenis_surat: "Surat Pengantar",
-        keperluan: "Pengurusan perpanjangan SKCK di Polsek setempat.",
-        file_name: "pengantar_skck.jpg",
+        keperluan: "Pengantar pembuatan SKCK di Polsek Samarinda Utara.",
+        file_name: "pengantar_skck_kia.jpg",
         file_data: null,
         status: "Diproses",
-        catatan_admin: "Sedang menunggu tanda tangan Ketua RW.",
+        catatan_admin: "Sedang dijadwalkan penandatanganan stempel Ketua RT 14.",
         created_at: "2026-12-10T13:40:00"
       },
       {
         id: 103,
         user_id: 3,
         jenis_surat: "Surat Keterangan Usaha",
-        keperluan: "Pengajuan izin UMKM warung sembako dan kedai kopi rumahan.",
-        file_name: "foto_usaha_budi.png",
+        keperluan: "Pengajuan NIB UMKM kedai kopi dan sembako di Jl. Padat Karya Bengkuring.",
+        file_name: "foto_warung_bengkuring.png",
         file_data: null,
         status: "Menunggu",
         catatan_admin: "",
@@ -131,7 +129,8 @@ function statusBadge(st) {
 
 // State Navigasi SPA
 let currentState = {
-  route: "dashboard",
+  publicPage: "landing", // "landing" | "auth"
+  route: "dashboard",    // "dashboard" | "berkas" | "ajukan" | "riwayat" | "profil" | "warga" | "detail"
   detailId: null,
   filterQ: "",
   filterStatus: "",
@@ -152,37 +151,60 @@ function consumeFlash() {
   return html;
 }
 
-// Auth Logic
-function setupAuthListeners() {
+function scrollToSection(id) {
+  showLanding();
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }, 50);
+}
+
+function showLanding() {
+  currentState.publicPage = "landing";
+  renderApp();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showAuth(isRegister = false) {
+  currentState.publicPage = "auth";
+  renderApp();
+  setRegisterMode(isRegister);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setRegisterMode(isReg) {
   const formLogin = document.getElementById("form-login");
   const formRegister = document.getElementById("form-register");
   const switchText = document.getElementById("auth-switch-text");
+  document.getElementById("auth-alert").classList.add("hidden");
+  document.getElementById("auth-success").classList.add("hidden");
 
-  function showRegisterMode(isReg) {
-    document.getElementById("auth-alert").classList.add("hidden");
-    document.getElementById("auth-success").classList.add("hidden");
-    if (isReg) {
-      formLogin.classList.add("hidden");
-      formRegister.classList.remove("hidden");
-      document.getElementById("auth-kicker").textContent = "AKUN BARU";
-      document.getElementById("auth-bubble").textContent = "DAFTAR!";
-      document.getElementById("auth-title").textContent = "DAFTAR WARGA";
-      document.getElementById("auth-subtitle").textContent = "Buat akun untuk mengajukan surat pengantar";
-      switchText.innerHTML = `Sudah punya akun? <a href="#" id="btn-to-login" style="color:var(--pop-crimson);font-weight:800;">Login</a>`;
-      document.getElementById("btn-to-login").onclick = e => { e.preventDefault(); showRegisterMode(false); };
-    } else {
-      formRegister.classList.add("hidden");
-      formLogin.classList.remove("hidden");
-      document.getElementById("auth-kicker").textContent = "PORTAL RT/RW";
-      document.getElementById("auth-bubble").textContent = "MASUK!";
-      document.getElementById("auth-title").textContent = "SISURAT RT/RW";
-      document.getElementById("auth-subtitle").textContent = "Sistem pelayanan surat pengantar warga";
-      switchText.innerHTML = `Belum punya akun? <a href="#" id="btn-to-register" style="color:var(--pop-crimson);font-weight:800;">Daftar warga</a>`;
-      document.getElementById("btn-to-register").onclick = e => { e.preventDefault(); showRegisterMode(true); };
-    }
+  if (isReg) {
+    formLogin.classList.add("hidden");
+    formRegister.classList.remove("hidden");
+    document.getElementById("auth-kicker").textContent = "WARGA BENGKURING BARU";
+    document.getElementById("auth-bubble").textContent = "DAFTAR!";
+    document.getElementById("auth-title").textContent = "DAFTAR WARGA";
+    document.getElementById("auth-subtitle").textContent = "Registrasi akun warga wilayah Bengkuring & Sempaja Timur";
+    switchText.innerHTML = `Sudah punya akun? <a href="#" id="btn-to-login" style="color:var(--pop-crimson);font-weight:800;">Login</a>`;
+    document.getElementById("btn-to-login").onclick = e => { e.preventDefault(); setRegisterMode(false); };
+  } else {
+    formRegister.classList.add("hidden");
+    formLogin.classList.remove("hidden");
+    document.getElementById("auth-kicker").textContent = "WILAYAH BENGKURING";
+    document.getElementById("auth-bubble").textContent = "MASUK!";
+    document.getElementById("auth-title").textContent = "SISURAT BENGKURING";
+    document.getElementById("auth-subtitle").textContent = "Portal administrasi surat warga RT/RW Bengkuring";
+    switchText.innerHTML = `Belum punya akun? <a href="#" id="btn-to-register" style="color:var(--pop-crimson);font-weight:800;">Daftar warga</a>`;
+    document.getElementById("btn-to-register").onclick = e => { e.preventDefault(); setRegisterMode(true); };
   }
+}
 
-  document.getElementById("btn-to-register").onclick = e => { e.preventDefault(); showRegisterMode(true); };
+function setupAuthListeners() {
+  const formLogin = document.getElementById("form-login");
+  const formRegister = document.getElementById("form-register");
+
+  document.getElementById("btn-to-register").onclick = e => { e.preventDefault(); setRegisterMode(true); };
 
   formLogin.onsubmit = e => {
     e.preventDefault();
@@ -204,6 +226,8 @@ function setupAuthListeners() {
     e.preventDefault();
     const nama = document.getElementById("reg-nama").value.trim();
     const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const rt = document.getElementById("reg-rt").value.trim();
+    const blok = document.getElementById("reg-blok").value.trim();
     const password = document.getElementById("reg-password").value;
     const users = getUsers();
 
@@ -220,16 +244,17 @@ function setupAuthListeners() {
       nama,
       email,
       password,
-      alamat: "",
+      rt_rw: rt || "RT Bengkuring",
+      alamat: blok ? `${blok}, Kel. Sempaja Timur (Bengkuring)` : "Wilayah Bengkuring, Kel. Sempaja Timur",
       no_hp: "",
       role: "warga",
       created_at: new Date().toISOString()
     });
     saveUsers(users);
     formRegister.reset();
-    showRegisterMode(false);
+    setRegisterMode(false);
     const succEl = document.getElementById("auth-success");
-    succEl.textContent = "Pendaftaran berhasil! Silakan login dengan akun baru Anda.";
+    succEl.textContent = "Pendaftaran warga Bengkuring berhasil! Silakan login.";
     succEl.classList.remove("hidden");
   };
 }
@@ -242,6 +267,7 @@ function quickLogin(email, pass) {
 
 function logout() {
   localStorage.removeItem(STORAGE_KEYS.SESSION);
+  currentState.publicPage = "landing";
   renderApp();
 }
 
@@ -254,23 +280,34 @@ function navigate(route, params = {}) {
 // Render Shell & Navigation
 function renderApp() {
   const user = getSession();
+  const publicTopbar = document.getElementById("public-topbar");
+  const landingView = document.getElementById("view-landing");
   const authView = document.getElementById("view-auth");
   const appShell = document.getElementById("app-shell");
 
   if (!user) {
-    authView.classList.remove("hidden");
     appShell.classList.add("hidden");
+    publicTopbar.classList.remove("hidden");
+    if (currentState.publicPage === "auth") {
+      landingView.classList.add("hidden");
+      authView.classList.remove("hidden");
+    } else {
+      authView.classList.add("hidden");
+      landingView.classList.remove("hidden");
+    }
     return;
   }
 
+  publicTopbar.classList.add("hidden");
+  landingView.classList.add("hidden");
   authView.classList.add("hidden");
   appShell.classList.remove("hidden");
 
   const isAdmin = user.role === "admin";
   document.getElementById("header-initial").textContent = (user.nama || "W").trim().charAt(0).toUpperCase();
-  document.getElementById("header-role-badge").textContent = isAdmin ? "ADMIN RT/RW" : "WARGA";
+  document.getElementById("header-role-badge").textContent = isAdmin ? "PENGURUS RT/RW" : (user.rt_rw || "WARGA");
 
-  // Top Nav
+  // Top Nav (Berkas & Riwayat dipisahkan dengan jelas!)
   const topnav = document.getElementById("topnav-links");
   if (isAdmin) {
     topnav.innerHTML = `
@@ -280,17 +317,18 @@ function renderApp() {
   } else {
     topnav.innerHTML = `
       <button type="button" class="${['dashboard','detail'].includes(currentState.route) ? 'active' : ''}" onclick="navigate('dashboard')">Beranda</button>
+      <button type="button" class="${currentState.route === 'berkas' ? 'active' : ''}" onclick="navigate('berkas')">Berkas</button>
       <button type="button" class="${currentState.route === 'ajukan' ? 'active' : ''}" onclick="navigate('ajukan')">+ Ajukan</button>
       <button type="button" class="${currentState.route === 'riwayat' ? 'active' : ''}" onclick="navigate('riwayat')">Riwayat</button>
       <button type="button" class="${currentState.route === 'profil' ? 'active' : ''}" onclick="navigate('profil')">Akun</button>
     `;
   }
 
-  // Bottom Manga Navigation Bar (with protruding crimson center button)
+  // Fixed Bottom Manga Navigation Bar (5 Tab Distinct: Beranda | Berkas | Ajukan | Riwayat | Akun)
   const bottomNav = document.getElementById("bottom-nav-bar");
   if (isAdmin) {
     bottomNav.innerHTML = `
-      <button type="button" class="bottom-nav-item ${currentState.route === 'dashboard' ? 'active' : ''}" onclick="navigate('dashboard', {filterStatus: ''})">
+      <button type="button" class="bottom-nav-item ${currentState.route === 'dashboard' && !currentState.filterStatus ? 'active' : ''}" onclick="navigate('dashboard', {filterStatus: ''})">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Beranda</span>
       </button>
@@ -304,7 +342,7 @@ function renderApp() {
         </span>
         <span>Verifikasi</span>
       </button>
-      <button type="button" class="bottom-nav-item" onclick="navigate('dashboard', {filterStatus: 'Menunggu'})">
+      <button type="button" class="bottom-nav-item ${currentState.filterStatus === 'Menunggu' ? 'active' : ''}" onclick="navigate('dashboard', {filterStatus: 'Menunggu'})">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Antrean</span>
       </button>
@@ -319,8 +357,8 @@ function renderApp() {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Beranda</span>
       </button>
-      <button type="button" class="bottom-nav-item ${currentState.route === 'riwayat' ? 'active' : ''}" onclick="navigate('riwayat')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <button type="button" class="bottom-nav-item ${currentState.route === 'berkas' ? 'active' : ''}" onclick="navigate('berkas')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
         <span>Berkas</span>
       </button>
       <button type="button" class="bottom-nav-center" onclick="navigate('ajukan')">
@@ -341,7 +379,8 @@ function renderApp() {
   }
 
   const main = document.getElementById("main-content");
-  if (currentState.route === "ajukan" && !isAdmin) renderAjukan(main, user);
+  if (currentState.route === "berkas" && !isAdmin) renderBerkas(main, user);
+  else if (currentState.route === "ajukan" && !isAdmin) renderAjukan(main, user);
   else if (currentState.route === "riwayat" && !isAdmin) renderRiwayat(main, user);
   else if (currentState.route === "profil" && !isAdmin) renderProfil(main, user);
   else if (currentState.route === "warga" && isAdmin) renderWarga(main, user);
@@ -371,7 +410,7 @@ function renderDashboard(container, user) {
       const q = currentState.filterQ.toLowerCase();
       filtered = filtered.filter(l => {
         const w = users.find(u => u.id === l.user_id);
-        return (w && w.nama.toLowerCase().includes(q)) ||
+        return (w && (w.nama.toLowerCase().includes(q) || (w.rt_rw || "").toLowerCase().includes(q))) ||
                l.jenis_surat.toLowerCase().includes(q) ||
                l.keperluan.toLowerCase().includes(q);
       });
@@ -386,14 +425,14 @@ function renderDashboard(container, user) {
   container.innerHTML = `
     ${consumeFlash()}
     <div style="margin-bottom:14px;">
-      <span class="muted" style="font-weight:700;font-size:0.82rem;">${escapeHtml(todayLabel)}</span>
+      <span class="muted" style="font-weight:700;font-size:0.82rem;">${escapeHtml(todayLabel)} • Wilayah Bengkuring</span>
       <h1>HALO, ${escapeHtml(user.nama.toUpperCase())}</h1>
     </div>
 
     <section class="manga-hero-card speed-lines">
       <div class="hero-top-row">
         <div>
-          <div class="hero-kicker">${isAdmin ? "TOTAL PENGAJUAN MASUK" : "TOTAL SURAT DIAJUKAN"}</div>
+          <div class="hero-kicker">${isAdmin ? "TOTAL PENGAJUAN WARGA BENGKURING" : "TOTAL SURAT DIAJUKAN"}</div>
           <div class="hero-number">${String(total).padStart(2, "0")} SURAT</div>
         </div>
         <div class="speech-bubble">${menunggu > 0 ? menunggu + " ANTREAN!" : "AMAN!"}</div>
@@ -409,8 +448,8 @@ function renderDashboard(container, user) {
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-        <span style="font-weight:700;font-size:0.88rem;">Status Portal RT/RW</span>
-        <span class="manga-display" style="font-size:1.1rem;">${isAdmin ? "PANEL PENGURUS" : "WARGA TERDAFTAR"}</span>
+        <span style="font-weight:700;font-size:0.88rem;">Kel. Sempaja Timur • Samarinda Utara</span>
+        <span class="manga-display" style="font-size:1.05rem;">${escapeHtml(user.rt_rw || "RT/RW BENGKURING")}</span>
       </div>
     </section>
 
@@ -438,25 +477,25 @@ function renderDashboard(container, user) {
           <div class="manga-btn-circle crimson">+</div>
           <span class="quick-action-label">AJUKAN</span>
         </button>
+        <button type="button" class="quick-action-item" onclick="navigate('berkas')">
+          <div class="manga-btn-circle">📁</div>
+          <span class="quick-action-label">BERKAS</span>
+        </button>
         <button type="button" class="quick-action-item" onclick="navigate('riwayat')">
           <div class="manga-btn-circle">📋</div>
           <span class="quick-action-label">RIWAYAT</span>
+          <span class="katakana-sfx" style="position:absolute;top:-10px;right:-14px;font-size:1.15rem;">ドン!</span>
         </button>
         <button type="button" class="quick-action-item" onclick="navigate('profil')">
           <div class="manga-btn-circle">👤</div>
           <span class="quick-action-label">PROFIL</span>
-          <span class="katakana-sfx" style="position:absolute;top:-10px;right:-14px;font-size:1.15rem;">ドン!</span>
-        </button>
-        <button type="button" class="quick-action-item" onclick="document.getElementById('daftar-surat').scrollIntoView({behavior:'smooth'})">
-          <div class="manga-btn-circle">🔍</div>
-          <span class="quick-action-label">LACAK</span>
         </button>
       `}
     </section>
 
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h2 style="margin:0;">RINGKASAN STATUS</h2>
-      <span style="color:var(--pop-crimson);font-weight:800;font-size:0.86rem;">Real-time</span>
+      <span style="color:var(--pop-crimson);font-weight:800;font-size:0.86rem;">Bengkuring</span>
     </div>
 
     <section class="stats-stack" style="margin-top:12px;">
@@ -521,7 +560,7 @@ function renderDashboard(container, user) {
       <h2 style="margin:0;">${isAdmin ? "DAFTAR PENGAJUAN MASUK" : "PENGAJUAN TERBARU ANDA"}</h2>
       ${isAdmin ? `
         <form class="filter" id="admin-filter-form">
-          <input id="filter-q" placeholder="Cari nama / jenis surat..." value="${escapeHtml(currentState.filterQ)}">
+          <input id="filter-q" placeholder="Cari nama / RT / surat..." value="${escapeHtml(currentState.filterQ)}">
           <select id="filter-status">
             <option value="">Semua status</option>
             ${["Menunggu", "Diproses", "Disetujui", "Ditolak"].map(s => `<option value="${s}" ${currentState.filterStatus === s ? "selected" : ""}>${s}</option>`).join("")}
@@ -553,7 +592,7 @@ function renderDashboard(container, user) {
               </div>
               <div class="letter-footer">
                 <div style="font-size:0.8rem;font-weight:700;">
-                  ${isAdmin ? `<div>Warga: ${escapeHtml(warga ? warga.nama : "Warga")}</div>` : ""}
+                  ${isAdmin ? `<div>Warga: ${escapeHtml(warga ? warga.nama : "Warga")} (${escapeHtml(warga?.rt_rw || "Bengkuring")})</div>` : ""}
                   <div class="muted" style="font-size:0.78rem;">${formatTanggal(r.created_at)}</div>
                 </div>
                 <div style="display:flex;gap:8px;">
@@ -582,14 +621,83 @@ function renderDashboard(container, user) {
   }
 }
 
+// View: Berkas (Halaman Khusus Dokumen & Surat Disetujui Siap Cetak)
+function renderBerkas(container, user) {
+  const myLetters = getLetters().filter(l => l.user_id === user.id);
+  const approvedLetters = myLetters.filter(l => l.status === "Disetujui");
+  const uploadedFiles = myLetters.filter(l => l.file_name);
+
+  container.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+      <div>
+        <h1>ARSIP BERKAS & DOKUMEN</h1>
+        <p class="muted" style="margin:0;font-weight:700;">Surat resmi yang telah disetujui RT/RW Bengkuring & lampiran persyaratan Anda.</p>
+      </div>
+      <button type="button" class="btn" onclick="navigate('ajukan')">+ Ajukan Surat</button>
+    </div>
+
+    <h2>1. SURAT RESMI SIAP CETAK (DISETUJUI)</h2>
+    ${approvedLetters.length === 0 ? `
+      <div class="manga-card center" style="padding:28px 20px;">
+        <p class="muted" style="font-weight:700;margin:0;">Belum ada surat yang disetujui untuk dicetak.</p>
+      </div>
+    ` : `
+      <div class="letter-list">
+        ${approvedLetters.map(r => `
+          <article class="letter-card">
+            <div>
+              <div class="letter-card-head">
+                <span class="id-tag">#${String(r.id).padStart(4, "0")}</span>
+                ${statusBadge(r.status)}
+              </div>
+              <div class="letter-title">${escapeHtml(r.jenis_surat)}</div>
+              <p class="letter-desc">${escapeHtml(r.keperluan)}</p>
+            </div>
+            <div class="letter-footer">
+              <span class="muted" style="font-size:0.78rem;font-weight:700;">Terbit: ${formatTanggal(r.created_at)}</span>
+              <button type="button" class="btn btn-sm" onclick="openPrintModal(${r.id})">Cetak / Unduh PDF</button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `}
+
+    <h2 style="margin-top:32px;">2. LAMPIRAN PERSYARATAN TERUNGGAH</h2>
+    ${uploadedFiles.length === 0 ? `
+      <div class="manga-card center" style="padding:28px 20px;">
+        <p class="muted" style="font-weight:700;margin:0;">Belum ada lampiran KTP/KK yang diunggah.</p>
+      </div>
+    ` : `
+      <div class="stats-stack">
+        ${uploadedFiles.map(r => `
+          <div class="kantong-card">
+            <div class="kantong-icon halftone-dots">📎</div>
+            <div class="kantong-body">
+              <div class="kantong-top">
+                <span class="kantong-title">${escapeHtml(r.file_name)}</span>
+                <span class="id-tag">#${String(r.id).padStart(4, "0")}</span>
+              </div>
+              <div class="muted" style="font-size:0.8rem;margin:4px 0 8px;">Untuk: ${escapeHtml(r.jenis_surat)}</div>
+              ${r.file_data
+                ? `<a class="btn light btn-sm" href="${r.file_data}" download="${escapeHtml(r.file_name)}">Unduh Lampiran</a>`
+                : `<span class="role-badge">Tersimpan di Arsip Pengajuan</span>`
+              }
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `}
+  `;
+}
+
 // View: Ajukan Surat (Warga)
 function renderAjukan(container, user) {
   container.innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;">
-      <h1>AJUKAN SURAT</h1>
+      <h1>AJUKAN SURAT BENGKURING</h1>
       <span class="katakana-sfx" style="font-size:1.25rem;">バシッ!</span>
     </div>
-    <p class="muted" style="font-weight:700;">Isi detail keperluan pengajuan surat pengantar RT/RW.</p>
+    <p class="muted" style="font-weight:700;">Lengkapi formulir pengajuan surat pengantar wilayah RT/RW Bengkuring (${escapeHtml(user.rt_rw || "Kel. Sempaja Timur")}).</p>
     <div id="ajukan-alert" class="alert hidden"></div>
     <form class="manga-card form-grid" id="form-ajukan">
       <label>Jenis Surat Pengantar
@@ -602,9 +710,9 @@ function renderAjukan(container, user) {
         </select>
       </label>
       <label>Keperluan Pengajuan
-        <textarea id="ajukan-keperluan" rows="4" placeholder="Jelaskan tujuan pembuatan surat..." required></textarea>
+        <textarea id="ajukan-keperluan" rows="4" placeholder="Contoh: Pengantar pembuatan SKCK di Polsek Samarinda Utara atau pembukaan rekening bank..." required></textarea>
       </label>
-      <label>Upload Dokumen Persyaratan (PDF / JPG / PNG, Maks. 2 MB)
+      <label>Upload Dokumen Persyaratan (KTP / KK dalam PDF, JPG, PNG — Maks. 2 MB)
         <input type="file" id="ajukan-file" accept=".pdf,.jpg,.jpeg,.png">
       </label>
       <div class="action-row">
@@ -642,7 +750,7 @@ function renderAjukan(container, user) {
         created_at: new Date().toISOString()
       });
       saveLetters(letters);
-      setFlash("Pengajuan surat berhasil dikirim!");
+      setFlash("Pengajuan surat berhasil dikirim ke pengurus RT/RW Bengkuring!");
       navigate("riwayat");
     };
 
@@ -662,7 +770,7 @@ function renderAjukan(container, user) {
   };
 }
 
-// View: Riwayat Pengajuan (Warga)
+// View: Riwayat Pengajuan (Khusus Log & Status Semua Pengajuan)
 function renderRiwayat(container, user) {
   const letters = getLetters()
     .filter(l => l.user_id === user.id)
@@ -670,7 +778,10 @@ function renderRiwayat(container, user) {
 
   container.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-      <h1>RIWAYAT PENGAJUAN</h1>
+      <div>
+        <h1>RIWAYAT PENGAJUAN</h1>
+        <p class="muted" style="margin:0;font-weight:700;">Log kronologis seluruh permohonan surat dan catatan verifikasi pengurus.</p>
+      </div>
       <button type="button" class="btn" onclick="navigate('ajukan')">+ Ajukan Surat Baru</button>
     </div>
     ${consumeFlash()}
@@ -689,11 +800,12 @@ function renderRiwayat(container, user) {
               </div>
               <div class="letter-title">${escapeHtml(r.jenis_surat)}</div>
               <p class="letter-desc">${escapeHtml(r.keperluan)}</p>
+              ${r.catatan_admin ? `<div class="notice" style="padding:8px 12px;margin:10px 0 0;font-size:0.82rem;"><b>Catatan RT/RW:</b> ${escapeHtml(r.catatan_admin)}</div>` : ""}
             </div>
             <div class="letter-footer">
               <span class="muted" style="font-size:0.78rem;font-weight:700;">${formatTanggal(r.created_at)}</span>
               <div style="display:flex;gap:8px;">
-                <button type="button" class="btn light btn-sm" onclick="navigate('detail', {detailId: ${r.id}})">Detail</button>
+                <button type="button" class="btn light btn-sm" onclick="navigate('detail', {detailId: ${r.id}})">Tracking</button>
                 ${r.status === "Disetujui" ? `<button type="button" class="btn btn-sm" onclick="openPrintModal(${r.id})">Cetak PDF</button>` : ""}
               </div>
             </div>
@@ -715,7 +827,7 @@ function renderDetail(container, user, letterId) {
     return;
   }
 
-  const warga = getUsers().find(u => u.id === letter.user_id) || { nama: "Warga", alamat: "-" };
+  const warga = getUsers().find(u => u.id === letter.user_id) || { nama: "Warga", rt_rw: "Bengkuring", alamat: "-" };
 
   container.innerHTML = `
     <h1>TRACKING #${String(letter.id).padStart(4, "0")}</h1>
@@ -725,13 +837,15 @@ function renderDetail(container, user, letterId) {
     <div class="manga-card">
       <div class="detail-grid">
         <div><span class="muted">Nama Warga</span><b>${escapeHtml(warga.nama)}</b></div>
+        <div><span class="muted">Wilayah RT/RW</span><b>${escapeHtml(warga.rt_rw || "Bengkuring")}</b></div>
         <div><span class="muted">Jenis Surat</span><b>${escapeHtml(letter.jenis_surat)}</b></div>
-        <div><span class="muted">Tanggal Pengajuan</span><b>${formatTanggal(letter.created_at)}</b></div>
         <div><span class="muted">Status Saat Ini</span>${statusBadge(letter.status)}</div>
+        <div><span class="muted">Tanggal Pengajuan</span><b>${formatTanggal(letter.created_at)}</b></div>
+        <div><span class="muted">Alamat Domisili</span><b>${escapeHtml(warga.alamat || "-")}</b></div>
       </div>
 
       <h3>KEPERLUAN</h3>
-      <p style="font-weight:600;">${escapeHtml(letter.keperluan)}</p>
+      <p style="font-weight:600;word-break:break-word;">${escapeHtml(letter.keperluan)}</p>
 
       ${letter.file_name ? `
         <div class="action-row">
@@ -743,7 +857,7 @@ function renderDetail(container, user, letterId) {
       ` : ""}
 
       ${letter.catatan_admin ? `
-        <div class="notice"><b>Catatan Pengurus RT/RW:</b><br>${escapeHtml(letter.catatan_admin)}</div>
+        <div class="notice"><b>Catatan Pengurus RT/RW Bengkuring:</b><br>${escapeHtml(letter.catatan_admin)}</div>
       ` : ""}
 
       <div class="action-row">
@@ -791,21 +905,26 @@ function renderDetail(container, user, letterId) {
 // View: Profil Warga
 function renderProfil(container, user) {
   container.innerHTML = `
-    <h1>PROFIL SAYA</h1>
+    <h1>PROFIL WARGA BENGKURING</h1>
     ${consumeFlash()}
     <div id="profil-alert" class="alert hidden"></div>
     <form class="manga-card form-grid" id="form-profil">
       <label>Nama Lengkap
         <input id="prof-nama" value="${escapeHtml(user.nama)}" required>
       </label>
-      <label>Email Terdaftar
-        <input value="${escapeHtml(user.email)}" disabled>
-      </label>
-      <label>Alamat Domisili RT/RW
-        <textarea id="prof-alamat" rows="3">${escapeHtml(user.alamat || "")}</textarea>
+      <div class="form-row-2">
+        <label>Email Terdaftar
+          <input value="${escapeHtml(user.email)}" disabled>
+        </label>
+        <label>Nomor RT / RW
+          <input id="prof-rtrw" value="${escapeHtml(user.rt_rw || "")}" placeholder="Contoh: RT 14 / RW 04">
+        </label>
+      </div>
+      <label>Alamat Lengkap (Perumahan Bengkuring / Kel. Sempaja Timur)
+        <textarea id="prof-alamat" rows="3" placeholder="Contoh: Perumahan Bengkuring Blok C No. 12, Kel. Sempaja Timur, Samarinda Utara">${escapeHtml(user.alamat || "")}</textarea>
       </label>
       <label>Nomor HP / WhatsApp
-        <input id="prof-hp" value="${escapeHtml(user.no_hp || "")}">
+        <input id="prof-hp" value="${escapeHtml(user.no_hp || "")}" placeholder="0812-xxxx-xxxx">
       </label>
       <button type="submit" class="btn">Simpan Profil</button>
     </form>
@@ -824,10 +943,11 @@ function renderProfil(container, user) {
     const idx = users.findIndex(u => u.id === user.id);
     if (idx !== -1) {
       users[idx].nama = nama;
+      users[idx].rt_rw = document.getElementById("prof-rtrw").value.trim();
       users[idx].alamat = document.getElementById("prof-alamat").value.trim();
       users[idx].no_hp = document.getElementById("prof-hp").value.trim();
       saveUsers(users);
-      setFlash("Profil berhasil diperbarui.");
+      setFlash("Profil warga Bengkuring berhasil diperbarui.");
       renderApp();
     }
   };
@@ -838,14 +958,14 @@ function renderWarga(container, adminUser) {
   const q = currentState.wargaQ.toLowerCase();
   const wargaList = getUsers().filter(u =>
     u.role === "warga" &&
-    (!q || u.nama.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+    (!q || u.nama.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.rt_rw || "").toLowerCase().includes(q))
   );
 
   container.innerHTML = `
-    <h1>MANAJEMEN DATA WARGA</h1>
+    <h1>DATA WARGA WILAYAH BENGKURING</h1>
     ${consumeFlash()}
     <form class="filter" id="form-cari-warga">
-      <input id="warga-q" value="${escapeHtml(currentState.wargaQ)}" placeholder="Cari nama atau email warga...">
+      <input id="warga-q" value="${escapeHtml(currentState.wargaQ)}" placeholder="Cari nama, email, atau RT...">
       <button type="submit" class="btn">Cari</button>
       ${currentState.wargaQ ? `<button type="button" class="btn light" onclick="navigate('warga', {wargaQ:''})">Reset</button>` : ""}
     </form>
@@ -854,8 +974,8 @@ function renderWarga(container, adminUser) {
         <thead>
           <tr>
             <th>Nama</th>
-            <th>Email</th>
-            <th>Alamat</th>
+            <th>RT / RW</th>
+            <th>Alamat Bengkuring</th>
             <th>No. HP</th>
             <th>Tanggal Daftar</th>
             <th>Aksi</th>
@@ -864,8 +984,8 @@ function renderWarga(container, adminUser) {
         <tbody>
           ${wargaList.length === 0 ? `<tr><td colspan="6" class="center muted">Data warga tidak ditemukan.</td></tr>` : wargaList.map(w => `
             <tr>
-              <td>${escapeHtml(w.nama)}</td>
-              <td>${escapeHtml(w.email)}</td>
+              <td><b>${escapeHtml(w.nama)}</b><br><span class="muted" style="font-size:0.78rem;">${escapeHtml(w.email)}</span></td>
+              <td><span class="role-badge">${escapeHtml(w.rt_rw || "-")}</span></td>
               <td>${escapeHtml(w.alamat || "-")}</td>
               <td>${escapeHtml(w.no_hp || "-")}</td>
               <td>${formatTanggal(w.created_at).split(" ")[0]}</td>
@@ -891,11 +1011,11 @@ function hapusWarga(wargaId) {
   renderApp();
 }
 
-// Modal Cetak PDF
+// Modal Cetak PDF (Kop Surat Resmi Bengkuring - Kelurahan Sempaja Timur, Samarinda Utara)
 function openPrintModal(letterId) {
   const letter = getLetters().find(l => l.id === letterId && l.status === "Disetujui");
   if (!letter) return;
-  const warga = getUsers().find(u => u.id === letter.user_id) || { nama: "Warga", alamat: "-" };
+  const warga = getUsers().find(u => u.id === letter.user_id) || { nama: "Warga", rt_rw: "RT 14 / RW 04", alamat: "Perumahan Bengkuring" };
   const now = new Date();
   const bulan = String(now.getMonth() + 1).padStart(2, "0");
   const tahun = now.getFullYear();
@@ -910,27 +1030,29 @@ function openPrintModal(letterId) {
       <button type="button" class="btn light" onclick="closePrintModal()">Tutup</button>
     </div>
     <div class="print-sheet-header">
-      <b>PEMERINTAH KOTA ................................</b><br>
-      <b>RT / RW ................................</b><br>
-      Alamat: ........................................................
+      <b>PEMERINTAH KOTA SAMARINDA</b><br>
+      <b>KECAMATAN SAMARINDA UTARA — KELURAHAN SEMPAJA TIMUR</b><br>
+      <b>PENGURUS ${escapeHtml((warga.rt_rw || "RT / RW").toUpperCase())} WILAYAH BENGKURING</b><br>
+      Sekretariat: Kawasan Perumahan Bengkuring, Kel. Sempaja Timur, Samarinda
       <div class="print-double-line"></div>
-      <h3 style="font-family:'Times New Roman',serif;font-style:normal;margin:0;">SURAT KETERANGAN</h3>
-      <p style="margin:4px 0 0;">Nomor: ${String(letter.id).padStart(3, "0")}/RT-RW/${bulan}/${tahun}</p>
+      <h3 style="font-family:'Times New Roman',serif;font-style:normal;margin:0;text-decoration:underline;">${escapeHtml(letter.jenis_surat.toUpperCase())}</h3>
+      <p style="margin:4px 0 0;">Nomor: ${String(letter.id).padStart(3, "0")}/BKG-ST/${bulan}/${tahun}</p>
     </div>
     <div class="print-sheet-body">
-      <p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p>
-      <table style="min-width:auto;border:none;">
-        <tr><td style="border:none;padding:4px 12px 4px 0;width:140px;">Nama</td><td style="border:none;padding:4px 0;">: ${escapeHtml(warga.nama)}</td></tr>
-        <tr><td style="border:none;padding:4px 12px 4px 0;">Alamat</td><td style="border:none;padding:4px 0;">: ${escapeHtml(warga.alamat || "................................")}</td></tr>
+      <p>Yang bertanda tangan di bawah ini Pengurus ${escapeHtml(warga.rt_rw || "RT/RW")} Wilayah Bengkuring, Kelurahan Sempaja Timur, Kecamatan Samarinda Utara, menerangkan bahwa:</p>
+      <table style="min-width:auto;border:none;margin:10px 0;">
+        <tr><td style="border:none;padding:4px 12px 4px 0;width:150px;">Nama Lengkap</td><td style="border:none;padding:4px 0;">: <b>${escapeHtml(warga.nama)}</b></td></tr>
+        <tr><td style="border:none;padding:4px 12px 4px 0;">Wilayah RT/RW</td><td style="border:none;padding:4px 0;">: ${escapeHtml(warga.rt_rw || "RT/RW Bengkuring")}</td></tr>
+        <tr><td style="border:none;padding:4px 12px 4px 0;">Alamat Domisili</td><td style="border:none;padding:4px 0;">: ${escapeHtml(warga.alamat || "Kawasan Perumahan Bengkuring, Kel. Sempaja Timur")}</td></tr>
       </table>
-      <p>Telah mengajukan <b>${escapeHtml(letter.jenis_surat)}</b> dengan keperluan:</p>
-      <p>${escapeHtml(letter.keperluan)}</p>
-      <p>Surat ini merupakan keluaran resmi aplikasi SiSurat RT/RW dan dapat disahkan oleh pengurus RT/RW setempat.</p>
+      <p>Adalah benar warga yang berdomisili di lingkungan kami dan mengajukan <b>${escapeHtml(letter.jenis_surat)}</b> untuk keperluan:</p>
+      <p style="padding:10px 14px;border-left:3px solid #111;"><i>"${escapeHtml(letter.keperluan)}"</i></p>
+      <p>Demikian surat pengantar/keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya di wilayah Kelurahan Sempaja Timur dan instansi terkait.</p>
     </div>
     <div class="print-sheet-sign">
-      <p>........................, ${tglCetak}</p>
-      <p>Ketua RT/RW</p><br><br>
-      <b>(................................)</b>
+      <p>Samarinda, ${tglCetak}</p>
+      <p>Ketua ${escapeHtml(warga.rt_rw || "RT/RW")} Bengkuring</p><br><br><br>
+      <b>(........................................)</b>
     </div>
   `;
 
