@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SiSurat Bengkuring — Layanan Surat Pengantar RT/RW Kelurahan Sempaja Timur</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 
@@ -12,7 +12,7 @@
   <header class="topbar" id="public-topbar">
     <a class="brand" onclick="showLanding()">
       <span class="brand-avatar">B</span>
-      SiSurat <small>BENGKURING</small>
+      <span class="brand-text">SiSurat</span> <small>BENGKURING</small>
     </a>
 
     <nav class="topnav-links">
@@ -23,13 +23,12 @@
 
     <div class="userbox">
       <button type="button" class="btn light btn-sm" onclick="showAuth(false)">Masuk</button>
-      <button type="button" class="btn btn-sm" onclick="showAuth(true)">Daftar Warga</button>
+      <button type="button" class="btn btn-sm" onclick="showAuth(true)">Daftar</button>
     </div>
   </header>
 
   <!-- 1. LANDING PAGE VIEW -->
   <section id="view-landing" class="landing-container">
-    <!-- Hero Panel -->
     <div class="landing-hero speed-lines">
       <div class="landing-hero-grid">
         <div>
@@ -67,8 +66,7 @@
       </div>
     </div>
 
-    <!-- Layanan Surat Section -->
-    <div id="layanan-section" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div id="layanan-section" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
       <h2 style="margin:0;">JENIS SURAT PENGANTAR</h2>
       <span class="role-badge">4 LAYANAN UTAMA</span>
     </div>
@@ -79,24 +77,23 @@
         <p class="muted" style="margin:0;">Pengantar resmi pengurusan KTP, KK, SKCK Polsek Samarinda Utara, dan administrasi kependudukan.</p>
       </div>
       <div class="manga-card">
-        <div class="kantong-icon crimson" style="margin-bottom:12px;">02</div>
+        <div class="kantong-icon" style="margin-bottom:12px;">02</div>
         <h3>Keterangan Domisili</h3>
         <p class="muted" style="margin:0;">Surat pernyataan tempat tinggal resmi di kawasan Bengkuring untuk keperluan kerja, sekolah, atau perbankan.</p>
       </div>
       <div class="manga-card">
-        <div class="kantong-icon crimson" style="margin-bottom:12px;">03</div>
+        <div class="kantong-icon halftone-dots" style="margin-bottom:12px;">03</div>
         <h3>Keterangan Usaha</h3>
         <p class="muted" style="margin:0;">Legalitas pendamping bagi pelaku UMKM, toko kelontong, dan usaha rumahan warga wilayah Bengkuring.</p>
       </div>
       <div class="manga-card">
-        <div class="kantong-icon crimson" style="margin-bottom:12px;">04</div>
+        <div class="kantong-icon" style="margin-bottom:12px;">04</div>
         <h3>Surat Tidak Mampu</h3>
         <p class="muted" style="margin:0;">Rekomendasi pengajuan beasiswa pendidikan, keringanan biaya kesehatan, dan bantuan sosial warga.</p>
       </div>
     </div>
 
-    <!-- Alur Pengajuan Section -->
-    <div id="alur-section" style="display:flex;justify-content:space-between;align-items:center;margin-top:36px;margin-bottom:8px;">
+    <div id="alur-section" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:36px;margin-bottom:8px;">
       <h2 style="margin:0;">ALUR PENGAJUAN ONLINE</h2>
       <span class="katakana-sfx" style="font-size:1.25rem;">バシッ!</span>
     </div>
@@ -107,7 +104,7 @@
         <p class="muted" style="margin:0;">Buat akun warga Bengkuring, isi nomor RT/RW serta blok/jalan tempat tinggal Anda di menu Profil.</p>
       </div>
       <div class="manga-card">
-        <div class="step-badge">2</div>
+        <div class="step-badge" style="background:var(--ink-black);">2</div>
         <h3>Isi Keperluan & Unggah Berkas</h3>
         <p class="muted" style="margin:0;">Pilih jenis surat, tulis keperluan dengan jelas, dan unggah foto/PDF KTP atau Kartu Keluarga.</p>
       </div>
@@ -122,7 +119,7 @@
   <!-- 2. AUTH VIEW (Login & Register) -->
   <section id="view-auth" class="auth-wrapper hidden">
     <div class="auth-card speed-lines">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
         <span class="role-badge" id="auth-kicker">WILAYAH BENGKURING</span>
         <span class="speech-bubble" style="padding:6px 12px;font-size:0.74rem;" id="auth-bubble">MASUK!</span>
       </div>
@@ -132,7 +129,6 @@
       <div id="auth-alert" class="alert hidden"></div>
       <div id="auth-success" class="success hidden"></div>
 
-      <!-- Login Form -->
       <form id="form-login">
         <label>Email
           <input type="email" id="login-email" placeholder="nama@email.com" required>
@@ -143,7 +139,6 @@
         <button type="submit" class="btn full">Masuk ke Portal</button>
       </form>
 
-      <!-- Register Form -->
       <form id="form-register" class="hidden">
         <label>Nama Lengkap
           <input type="text" id="reg-nama" placeholder="Nama sesuai KTP" required>
@@ -188,7 +183,7 @@
     <header class="topbar">
       <a class="brand" onclick="navigate('dashboard')">
         <span class="brand-avatar" id="header-initial">W</span>
-        SiSurat <small>BENGKURING</small>
+        <span class="brand-text">SiSurat</span> <small>BENGKURING</small>
       </a>
 
       <nav class="topnav-links" id="topnav-links" aria-label="Navigasi Utama"></nav>
@@ -201,7 +196,6 @@
 
     <main class="main-container" id="main-content"></main>
 
-    <!-- Fixed Bottom Manga Navigation Bar (Berkas & Riwayat dipisah jelas) -->
     <nav class="manga-bottom-bar" id="bottom-nav-bar" aria-label="Navigasi Bawah"></nav>
   </div>
 
@@ -210,6 +204,6 @@
     <div class="print-sheet" id="print-sheet-content"></div>
   </div>
 
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=3"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ function initSeedData() {
       },
       {
         id: 3,
-        nama: "Dzulrahim Oscar",
+        nama: "Dzullrahim Oscar",
         email: "oscar@bengkuring.id",
         password: "warga123",
         rt_rw: "RT 18 / RW 05",
@@ -56,7 +56,7 @@ function initSeedData() {
         user_id: 2,
         jenis_surat: "Surat Keterangan Domisili",
         keperluan: "Persyaratan administrasi akademik dan pembukaan rekening bank di Samarinda.",
-        file_name: "ktp_kk_aldi_bengkuring.pdf",
+        file_name: "ktp_kk_aldibengkuring.pdf",
         file_data: null,
         status: "Disetujui",
         catatan_admin: "Terverifikasi sesuai buku induk warga RT 14 Bengkuring.",
