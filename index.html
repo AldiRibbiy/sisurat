@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiSurat RT/RW — Portal Administrasi Warga</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <!-- AUTH VIEW (Login & Register) -->
+  <section id="view-auth" class="auth-wrapper">
+    <div class="auth-card speed-lines">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="role-badge" id="auth-kicker">PORTAL RT/RW</span>
+        <span class="speech-bubble" style="padding:6px 12px;font-size:0.74rem;" id="auth-bubble">MASUK!</span>
+      </div>
+      <h1 style="text-align:left;text-shadow:2px 2px 0px var(--pop-crimson);" id="auth-title">SISURAT RT/RW</h1>
+      <p class="muted" style="text-align:left;" id="auth-subtitle">Sistem pelayanan surat pengantar warga (Vercel Edition)</p>
+
+      <div id="auth-alert" class="alert hidden"></div>
+      <div id="auth-success" class="success hidden"></div>
+
+      <!-- Login Form -->
+      <form id="form-login">
+        <label>Email
+          <input type="email" id="login-email" placeholder="nama@email.com" required>
+        </label>
+        <label>Password
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </label>
+        <button type="submit" class="btn full">Masuk ke Portal</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="hidden">
+        <label>Nama Lengkap
+          <input type="text" id="reg-nama" placeholder="Nama sesuai KTP" required>
+        </label>
+        <label>Email
+          <input type="email" id="reg-email" placeholder="nama@email.com" required>
+        </label>
+        <label>Password (Min. 6 Karakter)
+          <input type="password" id="reg-password" minlength="6" placeholder="••••••••" required>
+        </label>
+        <button type="submit" class="btn full">Buat Akun Warga</button>
+      </form>
+
+      <p class="center muted" style="margin-top:16px;font-weight:700;" id="auth-switch-text">
+        Belum punya akun? <a href="#" id="btn-to-register" style="color:var(--pop-crimson);font-weight:800;">Daftar warga</a>
+      </p>
+
+      <!-- Akun Demo Instan (Memudahkan pengujian langsung di Vercel) -->
+      <div class="demo-box">
+        <div class="demo-box-btns">
+          <button type="button" class="btn light btn-sm" style="flex:1;" onclick="quickLogin('warga@sisurat.id', 'warga123')">Login Warga</button>
+          <button type="button" class="btn dark btn-sm" style="flex:1;" onclick="quickLogin('admin@sisurat.id', 'admin123')">Login Admin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL (Shown after login) -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <a class="brand" onclick="navigate('dashboard')">
+        <span class="brand-avatar" id="header-initial">W</span>
+        SiSurat <small>RT/RW</small>
+      </a>
+
+      <nav class="topnav-links" id="topnav-links" aria-label="Navigasi Utama"></nav>
+
+      <div class="userbox">
+        <span class="role-badge" id="header-role-badge">WARGA</span>
+        <button type="button" class="logout-btn" onclick="logout()">Keluar</button>
+      </div>
+    </header>
+
+    <main class="main-container" id="main-content"></main>
+
+    <!-- Fixed Bottom Manga Navigation Bar -->
+    <nav class="manga-bottom-bar" id="bottom-nav-bar" aria-label="Navigasi Bawah"></nav>
+  </div>
+
+  <!-- MODAL CETAK SURAT PDF -->
+  <div id="print-modal" class="modal-overlay hidden">
+    <div class="print-sheet" id="print-sheet-content"></div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
